@@ -20,6 +20,7 @@ router.delete('/Usuario/:usuarioid', (req, res) => {
 })
 
 router.put('/Usuario/:usuarioid', (req, res) => {
+    const {usuarioid} = req.params;
     res.send('Actualizando usuario' + usuarioid);
 })
 
