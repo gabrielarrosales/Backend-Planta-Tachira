@@ -26,13 +26,12 @@ router.get('/Usuario/:usuarioid', async (req, res) => {
 
 router.post('/Usuario', async (req, res) => {
     const data = req.body;
-    console.log(data);
 
     const { rows } = await pool.query('insert into usuario (nombre_usuario, apellido_usuario, username_usuario, contrasena_usuario, id_rol, id_personal_mantenimiento) values ($1, $2, $3, $4, $5, $6) returning *',
     [data.nombre_usuario, data.apellido_usuario, data.username_usuario, data.contrasena_usuario, data.id_rol, data.id_personal_mantenimiento ?? null]
     );
 
-    return res.json(rows[0]);
+    return res.status(201).json(rows[0]);
 })
 
 router.delete('/Usuario/:usuarioid', async (req, res) => {
@@ -52,9 +51,13 @@ router.put('/Usuario/:usuarioid', async (req, res) => {
     const {usuarioid} = req.params;
     const data = req.body;
 
-    const { rows } = await pool.query('UPDATE usuario SET nombre_usuario = $1, apellido_usuario = $2, username_usuario = $3, contrasena_usuario = $4, id_rol = $5, id_personal_mantenimiento = $6 WHERE id_usuario = $7 returning *',
+    const { rows } = await pool.query('UPDATE usuario SET nombre_usuario = $1, apellido_usuario = $2, username_usuario = $3, contrasena_usuario = $4, id_rol = $5, id_personal_mantenimiento = $6, actualizado_usuario = now() WHERE id_usuario = $7 returning *',
     [data.nombre_usuario, data.apellido_usuario, data.username_usuario, data.contrasena_usuario, data.id_rol, data.id_personal_mantenimiento ?? null, usuarioid]
     );
+
+    if (rows.length === 0) {
+        return res.status(404).json({ message: 'Usuario no encontrado' });
+    }
 
     res.json(rows[0]);
 
