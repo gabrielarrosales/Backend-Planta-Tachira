@@ -20,21 +20,44 @@ router.get('/Usuario/:usuarioid', async (req, res) => {
         ({message: 'Usuario no encontrado'})
     }
 
-     res.json(rows);
+     res.json(rows [0]);
     
 })
 
-router.post('/Usuario', (req, res) => {
-    res.send('Creando nuevo usuario');
+router.post('/Usuario', async (req, res) => {
+    const data = req.body;
+    console.log(data);
+
+    const { rows } = await pool.query('insert into usuario (nombre_usuario, apellido_usuario, username_usuario, contrasena_usuario, id_rol, id_personal_mantenimiento) values ($1, $2, $3, $4, $5, $6) returning *',
+    [data.nombre_usuario, data.apellido_usuario, data.username_usuario, data.contrasena_usuario, data.id_rol, data.id_personal_mantenimiento ?? null]
+    );
+
+    return res.json(rows[0]);
 })
 
-router.delete('/Usuario/:usuarioid', (req, res) => {
-    res.send('Eliminando usuario');
-})
-
-router.put('/Usuario/:usuarioid', (req, res) => {
+router.delete('/Usuario/:usuarioid', async (req, res) => {
     const {usuarioid} = req.params;
-    res.send('Actualizando usuario' + usuarioid);
+    
+    const {rowCount} = await pool.query('DELETE FROM usuario WHERE id_usuario = $1 returning *', [usuarioid]); 
+
+     if (rowCount === 0) {
+        return res.status(404).json
+        ({message: 'Usuario no encontrado'})
+    }
+
+    return res.sendStatus(204);
+})
+
+router.put('/Usuario/:usuarioid', async (req, res) => {
+    const {usuarioid} = req.params;
+    const data = req.body;
+
+    const { rows } = await pool.query('UPDATE usuario SET nombre_usuario = $1, apellido_usuario = $2, username_usuario = $3, contrasena_usuario = $4, id_rol = $5, id_personal_mantenimiento = $6 WHERE id_usuario = $7 returning *',
+    [data.nombre_usuario, data.apellido_usuario, data.username_usuario, data.contrasena_usuario, data.id_rol, data.id_personal_mantenimiento ?? null, usuarioid]
+    );
+
+    res.json(rows[0]);
+
 })
 
 
